@@ -3,16 +3,11 @@ import { Link, NavLink } from 'react-router-dom';
 import { Menu } from 'lucide-react';
 import { Logo } from './Logo';
 import { MobileMenu } from './MobileMenu';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { buttonStyles } from '@/components/ui/Button';
 import { ROUTES } from '@/config/site';
+import { useLanguage } from '@/i18n';
 import { cn } from '@/lib/utils';
-
-const NAV = [
-  { to: '/services', label: 'Services' },
-  { to: '/work', label: 'Our Work' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
-];
 
 /**
  * Sticky site header. Transparent while over a page's dark opening band, then
@@ -21,6 +16,14 @@ const NAV = [
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useLanguage();
+
+  const NAV = [
+    { to: '/services', label: t('nav.services') },
+    { to: '/work', label: t('nav.work') },
+    { to: '/about', label: t('nav.about') },
+    { to: '/contact', label: t('nav.contact') },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -58,15 +61,16 @@ export function Header() {
           </nav>
 
           <div className="hidden items-center gap-3 lg:flex">
+            <LanguageSwitcher />
             <Link to="/contact" className={buttonStyles({ variant: 'primary', size: 'sm' })}>
-              Get a Quote
+              {t('nav.quote')}
             </Link>
           </div>
 
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
+            aria-label={t('nav.menu')}
             aria-expanded={menuOpen}
             className="grid size-11 cursor-pointer place-items-center rounded-sm text-paper transition-colors hover:bg-paper/10 lg:hidden"
           >

@@ -6,6 +6,8 @@ import { getService } from '@/data/services';
 import { track } from '@/lib/analytics';
 import { site } from '@/config/site';
 import { useLocation } from 'react-router-dom';
+import { useLanguage } from '@/i18n';
+import { serviceName } from '@/i18n/services';
 
 interface InquiryContextValue {
   /** Opens the inquiry dialog, optionally with a service preselected. */
@@ -33,6 +35,7 @@ export function InquiryProvider({ children }: InquiryProviderProps) {
   const [open, setOpen] = useState(false);
   const [service, setService] = useState<string>(GENERAL_INQUIRY_SLUG);
   const location = useLocation();
+  const { t, language } = useLanguage();
 
   const openInquiry = useCallback((serviceSlug?: string) => {
     setService(serviceSlug ?? GENERAL_INQUIRY_SLUG);
@@ -42,20 +45,22 @@ export function InquiryProvider({ children }: InquiryProviderProps) {
 
   const value = useMemo(() => ({ openInquiry }), [openInquiry]);
 
-  const serviceLabel = getService(service)?.name ?? 'General inquiry';
+  const catalogService = getService(service);
+  const serviceLabel = catalogService
+    ? serviceName(language, catalogService.slug, catalogService.name)
+    : t('dialog.generalTitle');
 
   return (
     <InquiryContext.Provider value={value}>
       {children}
       <Dialog open={open} onClose={() => setOpen(false)} labelledBy="inquiry-dialog-title">
         <div className="p-6 sm:p-10">
-          <p className="eyebrow text-mute">Get a quote</p>
+          <p className="eyebrow text-mute">{t('dialog.eyebrow')}</p>
           <h2 id="inquiry-dialog-title" className="display-md mt-2">
-            {service === GENERAL_INQUIRY_SLUG ? 'Tell us what you need' : serviceLabel}
+            {service === GENERAL_INQUIRY_SLUG ? t('dialog.generalTitle') : serviceLabel}
           </h2>
           <p className="mt-3 max-w-lg text-sm leading-relaxed text-mute">
-            Fill this in and our team will get back to you with details and pricing. Prefer talking? Call{' '}
-            {site.phone.display} during working hours.
+            {t('dialog.generalBody')} {site.phone.display}
           </p>
           <InquiryForm
             key={service}

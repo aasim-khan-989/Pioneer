@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { Pic } from '@/components/media/Pic';
 import { groupOf, type Service } from '@/data/services';
+import { useLanguage } from '@/i18n';
+import { serviceName, serviceSummary } from '@/i18n/services';
 import { cn } from '@/lib/utils';
 
 interface ServiceCardProps {
@@ -14,6 +16,9 @@ interface ServiceCardProps {
 /** Photo card for a service — used on the home and services pages. */
 export function ServiceCard({ service, className, compact = false }: ServiceCardProps) {
   const group = groupOf(service);
+  const { t, language } = useLanguage();
+  const name = serviceName(language, service.slug, service.name);
+  const summary = serviceSummary(language, service.slug, service.summary);
   return (
     <Link
       to={`/services/${service.slug}`}
@@ -35,10 +40,10 @@ export function ServiceCard({ service, className, compact = false }: ServiceCard
         </span>
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-display text-lg leading-snug font-bold tracking-tight text-ink">{service.name}</h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-mute">{service.summary}</p>
+        <h3 className="font-display text-lg leading-snug font-bold tracking-tight text-ink">{name}</h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-mute">{summary}</p>
         <span className="mt-4 inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-ink">
-          View service
+          {t('common.learnMore')}
           <ArrowUpRight className="size-4 text-accent-2 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" strokeWidth={2} />
         </span>
       </div>

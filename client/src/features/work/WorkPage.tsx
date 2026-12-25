@@ -12,6 +12,7 @@ import { site } from '@/config/site';
 import { breadcrumbSchema } from '@/lib/schema';
 import { usePageMeta } from '@/lib/seo';
 import { track } from '@/lib/analytics';
+import { useLanguage } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 type Filter = PortfolioCategory | 'all';
@@ -21,6 +22,7 @@ export function WorkPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [active, setActive] = useState<PortfolioItem | null>(null);
   const { openInquiry } = useInquiry();
+  const { t } = useLanguage();
 
   usePageMeta({
     title: 'Our Work — Print, Signage & Fabrication Gallery',
@@ -44,16 +46,16 @@ export function WorkPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Our work"
+        eyebrow={t('nav.work')}
         title={
           <>
-            The output, by <span className="accent-serif">department</span>
+            {t('work.title1')} <span className="accent-serif">{t('work.titleAccent')}</span>
           </>
         }
         description={
           site.portfolioIsIllustrative
-            ? 'Illustrative examples of the kinds of jobs each service produces. These are licensed stock photographs, not photos of our own projects — real work will replace them as it is photographed.'
-            : 'A gallery of jobs produced across our services.'
+            ? t('common.illustrativeNote')
+            : t('work.description')
         }
       />
 
@@ -70,7 +72,7 @@ export function WorkPage() {
                 filter === 'all' ? 'border-ink bg-ink text-paper' : 'border-ink/25 text-ink hover:border-ink',
               )}
             >
-              All
+              {t('work.all')}
             </button>
             {portfolioCategories.map((category) => (
               <button

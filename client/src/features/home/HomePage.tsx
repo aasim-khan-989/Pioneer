@@ -14,31 +14,14 @@ import { localBusinessSchema, webSiteSchema } from '@/lib/schema';
 import { usePageMeta } from '@/lib/seo';
 import { site, telHref } from '@/config/site';
 import { track } from '@/lib/analytics';
+import { useLanguage } from '@/i18n';
 
-const WHY = [
-  {
-    title: 'Everything under one roof',
-    body: 'Design, printing, signage, laser work and finishing sit together, so jobs move without waiting on third parties.',
-  },
-  {
-    title: 'One conversation, start to finish',
-    body: 'The person who takes your brief is the person who sees it through production — no handoffs between suppliers.',
-  },
-  {
-    title: 'Right process for the job',
-    body: 'Offset, screen, digital, eco-solvent or flex: each job is matched to the process that suits its size and quantity.',
-  },
-  {
-    title: 'Finished, not just printed',
-    body: 'Cutting, engraving, lamination and mounting happen here too, so work arrives ready to use.',
-  },
-];
-
-const PROCESS = [
-  { step: '01', title: 'Share your requirement', body: 'Send an inquiry with the service, quantity and a short description — or simply call us.' },
-  { step: '02', title: 'Discuss and finalise', body: 'We clarify sizes, materials and finish, confirm the cost and timeline, and prepare the artwork.' },
-  { step: '03', title: 'Production', body: 'Your job is produced on the right machine for it, with the finish you chose.' },
-  { step: '04', title: 'Collect or receive', body: 'Approve the finished work and take it forward — delivery can be discussed for larger jobs.' },
+const WHY_KEYS = ['one', 'two', 'three', 'four'] as const;
+const PROCESS_STEPS = [
+  { step: '01', titleKey: 'home.process.step1', bodyKey: 'home.process.step1Body' },
+  { step: '02', titleKey: 'home.process.step2', bodyKey: 'home.process.step2Body' },
+  { step: '03', titleKey: 'home.process.step3', bodyKey: 'home.process.step3Body' },
+  { step: '04', titleKey: 'home.process.step4', bodyKey: 'home.process.step4Body' },
 ];
 
 export function HomePage() {
@@ -51,6 +34,7 @@ export function HomePage() {
   });
 
   const { openInquiry } = useInquiry();
+  const { t } = useLanguage();
   const selectedWork = portfolioItems.slice(0, 5);
 
   return (
@@ -65,22 +49,22 @@ export function HomePage() {
               {site.tagline}
             </p>
             <h1 className="display-xl mt-6">
-              Design. Print. Cut.
+              {t('hero.title1')}
               <br />
-              Engrave.{' '}
-              <span className="accent-serif text-accent">Bring it to life.</span>
+              {t('hero.title2')}{' '}
+              <span className="accent-serif text-accent">{t('hero.titleAccent')}</span>
             </h1>
-            <p className="mt-7 max-w-xl text-lg leading-relaxed text-mute-2">{site.description}</p>
+            <p className="mt-7 max-w-xl text-lg leading-relaxed text-mute-2">{t('hero.description')}</p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
               <Button size="lg" onClick={() => openInquiry()} withArrow>
-                Get a Quote
+                {t('hero.quote')}
               </Button>
               <Link
                 to="/services"
                 className={buttonStyles({ variant: 'outline-light', size: 'lg' })}
                 onClick={() => track('cta_click', { target: 'explore-services' })}
               >
-                Explore Our Services
+                {t('hero.explore')}
               </Link>
             </div>
             <a
@@ -91,7 +75,7 @@ export function HomePage() {
                 <Phone className="size-4" strokeWidth={1.75} />
               </span>
               <span>
-                <span className="block text-xs font-semibold tracking-wide uppercase">Call us directly</span>
+                <span className="block text-xs font-semibold tracking-wide uppercase">{t('hero.call')}</span>
                 <span className="tabular font-semibold text-paper">{site.phone.display}</span>
               </span>
             </a>
@@ -113,7 +97,7 @@ export function HomePage() {
               </div>
               <div className="absolute -bottom-5 -left-5 hidden bg-accent px-5 py-4 text-ink sm:block">
                 <p className="font-display text-2xl leading-none font-extrabold tracking-tight">16</p>
-                <p className="eyebrow mt-1.5 text-[0.625rem]">services in-house</p>
+                <p className="eyebrow mt-1.5 text-[0.625rem]">{t('hero.servicesInHouse')}</p>
               </div>
             </div>
           </div>
@@ -156,25 +140,16 @@ export function HomePage() {
             <Reveal className="lg:col-span-5">
               <p className="eyebrow flex items-center gap-2.5 text-ink">
                 <RegistrationMark className="size-3.5" />
-                Who we are
+                {t('home.whoWeAre')}
               </p>
-              <h2 className="display-lg mt-5">
-                One studio for design, print, <span className="accent-serif">signage</span> and fabrication.
-              </h2>
+              <h2 className="display-lg mt-4">{t('home.introTitle')}</h2>
             </Reveal>
             <Reveal delay={120} className="lg:col-span-7 lg:pt-14">
-              <p className="text-lg leading-relaxed text-mute">
-                Pioneer Enterprises brings creative design and hands-on production together. From a visiting card to a
-                building-sized banner, from an acrylic lobby sign to an engraved memento — we take a brief, shape it
-                into artwork, and produce it on the right machine for the job.
-              </p>
-              <p className="mt-5 leading-relaxed text-mute">
-                Everything listed on this site is produced in-house: four-colour printing, digital and acrylic
-                signage, laser cutting and engraving, awards, stickers, lamination and large-format flex printing.
-              </p>
+              <p className="text-lg leading-relaxed text-mute">{t('home.intro1')}</p>
+              <p className="mt-5 leading-relaxed text-mute">{t('home.intro2')}</p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Link to="/about" className={buttonStyles({ variant: 'dark' })}>
-                  More about us
+                  {t('common.moreAbout')}
                 </Link>
               </div>
             </Reveal>
@@ -186,16 +161,16 @@ export function HomePage() {
       <Section theme="paper-2">
         <Container>
           <SectionHeading
-            eyebrow="What we do"
+            eyebrow={t('home.featuredEyebrow')}
             title={
               <>
-                Featured <span className="accent-serif">services</span>
+                {t('home.featuredTitle1')} <span className="accent-serif">{t('home.featuredTitle2')}</span>
               </>
             }
-            description="Seven of the sixteen services we handle every day — each with its own page, examples and a quick way to ask for a quote."
+            description={t('home.featuredDescription')}
             action={
               <Link to="/services" className={buttonStyles({ variant: 'outline' })}>
-                View all services
+                {t('common.viewAll')}
               </Link>
             }
           />
@@ -214,20 +189,20 @@ export function HomePage() {
         <Container>
           <SectionHeading
             onDark
-            eyebrow="Why Pioneer"
+            eyebrow={t('home.whyEyebrow')}
             title={
               <>
-                Built to handle the <span className="accent-serif">whole job</span>
+                {t('home.whyTitle1')} <span className="accent-serif">{t('home.whyTitle2')}</span>
               </>
             }
           />
           <div className="mt-12 grid gap-px overflow-hidden rounded-md border border-paper/15 bg-paper/15 sm:grid-cols-2">
-            {WHY.map((item, index) => (
-              <Reveal key={item.title} delay={index * 70} className="bg-ink">
+            {WHY_KEYS.map((key, index) => (
+              <Reveal key={key} delay={index * 70} className="bg-ink">
                 <div className="h-full p-8">
                   <p className="tabular font-display text-sm font-bold text-accent">0{index + 1}</p>
-                  <h3 className="display-sm mt-4">{item.title}</h3>
-                  <p className="mt-3 leading-relaxed text-mute-2">{item.body}</p>
+                  <h3 className="display-sm mt-4">{t(`home.why.${key}Title`)}</h3>
+                  <p className="mt-3 leading-relaxed text-mute-2">{t(`home.why.${key}Body`)}</p>
                 </div>
               </Reveal>
             ))}
@@ -239,16 +214,16 @@ export function HomePage() {
       <Section theme="paper">
         <Container>
           <SectionHeading
-            eyebrow="Our work"
+            eyebrow={t('home.workEyebrow')}
             title={
               <>
-                A look at the <span className="accent-serif">output</span>
+                {t('home.workTitle1')} <span className="accent-serif">{t('home.workTitle2')}</span>
               </>
             }
-            description="Illustrative examples of the kinds of jobs each service produces. Real project photographs will replace these as they become available."
+            description={t('home.workDescription')}
             action={
               <Link to="/work" className={buttonStyles({ variant: 'outline' })}>
-                Open full gallery
+                {t('common.openGallery')}
               </Link>
             }
           />
@@ -324,21 +299,21 @@ export function HomePage() {
       <Section theme="paper">
         <Container>
           <SectionHeading
-            eyebrow="How it works"
+            eyebrow={t('home.processEyebrow')}
             title={
               <>
-                From brief to <span className="accent-serif">finished job</span>
+                {t('home.processTitle1')} <span className="accent-serif">{t('home.processTitle2')}</span>
               </>
             }
           />
           <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {PROCESS.map((item, index) => (
+            {PROCESS_STEPS.map((item, index) => (
               <li key={item.step}>
                 <Reveal delay={index * 70}>
                   <div className="border-t border-ink/20 pt-5">
                     <p className="font-display text-4xl font-extrabold tracking-tight text-accent-2">{item.step}</p>
-                    <h3 className="display-sm mt-3">{item.title}</h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-mute">{item.body}</p>
+                    <h3 className="display-sm mt-3">{t(item.titleKey)}</h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-mute">{t(item.bodyKey)}</p>
                   </div>
                 </Reveal>
               </li>

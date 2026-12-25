@@ -6,6 +6,7 @@ import { InquiryForm } from '@/components/inquiry/InquiryForm';
 import { site, telHref, mailto, ROUTES } from '@/config/site';
 import { localBusinessSchema, breadcrumbSchema } from '@/lib/schema';
 import { usePageMeta } from '@/lib/seo';
+import { useLanguage } from '@/i18n';
 import { GENERAL_INQUIRY_SLUG } from '@/lib/api-types';
 
 const CONTACT_CARDS: Array<{
@@ -41,6 +42,7 @@ export default function ContactPage() {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const preselected = params.get('service') ?? undefined;
+  const { t } = useLanguage();
 
   usePageMeta({
     title: 'Contact Us',
@@ -52,13 +54,13 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Contact"
+        eyebrow={t('contact.eyebrow')}
         title={
           <>
-            Tell us what you <span className="accent-serif">need</span>
+            {t('contact.title1')} <span className="accent-serif">{t('contact.titleAccent')}</span>
           </>
         }
-        description="Send an inquiry and we will get back to you with details and pricing. Every field below goes only to the Pioneer team."
+        description={t('contact.description')}
       />
 
       <Section>

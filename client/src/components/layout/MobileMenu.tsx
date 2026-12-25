@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { Logo } from './Logo';
+import { LanguageRow } from './LanguageSwitcher';
 import { telHref, mailto, site } from '@/config/site';
+import { useLanguage } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 interface MobileMenuProps {
@@ -13,6 +15,7 @@ interface MobileMenuProps {
 
 /** Full-screen navigation overlay for small screens. */
 export function MobileMenu({ open, onClose, items }: MobileMenuProps) {
+  const { t } = useLanguage();
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
@@ -68,6 +71,10 @@ export function MobileMenu({ open, onClose, items }: MobileMenuProps) {
           ))}
         </ul>
 
+        <div className="mt-10">
+          <LanguageRow />
+        </div>
+
         <div className="mt-10 space-y-3">
           <a href={telHref()} className="flex items-center gap-3 text-lg font-semibold text-paper">
             <span className="eyebrow w-20 text-mute-2">Call</span>
@@ -84,7 +91,7 @@ export function MobileMenu({ open, onClose, items }: MobileMenuProps) {
           onClick={onClose}
           className="mt-10 flex h-14 items-center justify-center rounded-sm bg-accent font-semibold text-ink"
         >
-          Get a Quote
+          {t('nav.quote')}
         </Link>
       </nav>
     </div>

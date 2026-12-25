@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getConsent, setConsent, trackPageView, useConsent } from '@/lib/analytics';
+import { useLanguage } from '@/i18n';
 
 /**
  * Consent banner for first-party analytics. No analytics request is ever sent
@@ -10,6 +11,7 @@ import { getConsent, setConsent, trackPageView, useConsent } from '@/lib/analyti
 export function ConsentBanner() {
   const consent = useConsent();
   const [visible, setVisible] = useState(false);
+  const { t } = useLanguage();
 
   // Slide in a beat after load so the first paint is not interrupted.
   useEffect(() => {
@@ -32,32 +34,28 @@ export function ConsentBanner() {
       className="fixed inset-x-3 bottom-3 z-50 animate-fade-up sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-md"
     >
       <div className="border border-paper/15 bg-ink p-5 text-paper shadow-2xl sm:p-6">
-        <p className="eyebrow text-accent">Quick question</p>
-        <p className="mt-2.5 text-sm leading-relaxed text-paper/90">
-          May we count anonymous visits to improve this website? No ads, no third-party trackers, no personal data.
-        </p>
+        <p className="eyebrow text-accent">{t('consent.title')}</p>
+        <p className="mt-2.5 text-sm leading-relaxed text-paper/90">{t('consent.body')}</p>
         <div className="mt-5 flex flex-wrap gap-2.5">
           <button
             type="button"
             onClick={() => choose('granted')}
             className="h-11 flex-1 cursor-pointer rounded-sm bg-accent px-5 text-sm font-semibold text-ink transition-colors hover:bg-accent-2"
           >
-            Allow
+            {t('consent.accept')}
           </button>
           <button
             type="button"
             onClick={() => choose('denied')}
             className="h-11 flex-1 cursor-pointer rounded-sm border border-paper/35 px-5 text-sm font-semibold text-paper transition-colors hover:bg-paper/10"
           >
-            No thanks
+            {t('consent.decline')}
           </button>
         </div>
         <p className="mt-4 text-xs text-mute-2">
-          Read more in our{' '}
           <Link to="/privacy" className="link-underline text-paper/85">
-            privacy notice
+            {t('consent.learnMore')}
           </Link>
-          .
         </p>
       </div>
     </div>

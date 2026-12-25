@@ -4,6 +4,7 @@ import { Container, Section } from '@/components/ui/Section';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { site } from '@/config/site';
 import { usePageMeta } from '@/lib/seo';
+import { useLanguage } from '@/i18n';
 
 function ConsentControls() {
   const consent = useConsent();
@@ -48,6 +49,8 @@ function ConsentControls() {
 }
 
 export default function PrivacyPage() {
+  const { t } = useLanguage();
+
   usePageMeta({
     title: 'Privacy Notice',
     description:
@@ -58,13 +61,13 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Privacy"
+        eyebrow={t('nav.privacy', 'Privacy')}
         title={
           <>
-            Privacy <span className="accent-serif">notice</span>
+            {t('privacy.title1')} <span className="accent-serif">{t('privacy.titleAccent')}</span>
           </>
         }
-        description="A short, plain-language summary of what this website collects and why."
+        description={t('privacy.description')}
       />
 
       <Section>

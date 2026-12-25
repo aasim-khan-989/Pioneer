@@ -3,9 +3,12 @@ import { Container, Section } from '@/components/ui/Section';
 import { buttonStyles } from '@/components/ui/Button';
 import { ColorBar } from '@/components/ui/PrintMarks';
 import { ROUTES } from '@/config/site';
+import { useLanguage } from '@/i18n';
 
 /** Shared 404 page (also used when a service slug does not exist). */
 export function NotFoundPage() {
+  const { t } = useLanguage();
+
   return (
     <Section theme="ink" className="flex min-h-[70dvh] items-center">
       <Container>
@@ -14,11 +17,9 @@ export function NotFoundPage() {
           404 — off the register
         </p>
         <h1 className="display-lg mt-5 max-w-3xl text-paper">
-          This page seems to have <span className="accent-serif">slipped out of the sheet.</span>
+          {t('notFound.title1')} <span className="accent-serif">{t('notFound.titleAccent')}</span>
         </h1>
-        <p className="mt-5 max-w-xl text-lg text-mute-2">
-          The address may be mistyped, or the page has moved. Everything on the site is reachable from here:
-        </p>
+        <p className="mt-5 max-w-xl text-lg text-mute-2">{t('notFound.body')}</p>
         <div className="mt-9 flex flex-wrap gap-3">
           {ROUTES.filter((route) => route.path !== '/privacy').map((route) => (
             <Link

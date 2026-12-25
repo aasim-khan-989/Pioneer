@@ -9,10 +9,13 @@ import { ServiceCard } from './ServiceCard';
 import { ServiceMiniCard } from './ServiceMiniCard';
 import { serviceGroups, servicesInGroup } from '@/data/services';
 import { breadcrumbSchema } from '@/lib/schema';
+import { useLanguage } from '@/i18n';
 import { usePageMeta } from '@/lib/seo';
 
 /** All sixteen services, grouped by department. */
 export function ServicesPage() {
+  const { t } = useLanguage();
+
   usePageMeta({
     title: 'Services — Printing, Signage, Laser & More',
     description:
@@ -27,16 +30,16 @@ export function ServicesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Services"
+        eyebrow={t('nav.services')}
         title={
           <>
-            Sixteen services. <span className="accent-serif">One studio.</span>
+            {t('services.title1')} <span className="accent-serif">{t('services.titleAccent')}</span>
           </>
         }
-        description="Design, print, signage, laser work, awards and finishing — organised into five departments that share one workflow. Open any service for details and a quick quote."
+        description={t('services.description')}
       >
         <Link to="/contact" className={buttonStyles({ variant: 'primary' })}>
-          Ask for a quote
+          {t('nav.quote')}
         </Link>
       </PageHeader>
 
@@ -77,10 +80,8 @@ export function ServicesPage() {
         <Container>
           <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
             <div>
-              <h2 className="display-md">Not sure which service fits?</h2>
-              <p className="mt-2 max-w-xl text-mute-2">
-                Describe the job in a sentence — we will match it to the right process and come back with options.
-              </p>
+              <h2 className="display-md">{t('services.needHelpTitle', 'Not sure which service fits?')}</h2>
+              <p className="mt-2 max-w-xl text-mute-2">{t('services.needHelpBody', 'Describe the job in a sentence — we will match it to the right process and come back with options.')}</p>
             </div>
             <ServiceMiniCard />
           </div>

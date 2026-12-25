@@ -15,12 +15,17 @@ import { breadcrumbSchema, serviceSchema } from '@/lib/schema';
 import { usePageMeta } from '@/lib/seo';
 import { site, telHref } from '@/config/site';
 import { serviceTitle } from '@/data/services';
+import { useLanguage } from '@/i18n';
+import { serviceName, serviceSummary } from '@/i18n/services';
 
 /** Data-driven detail page for one of the sixteen services. */
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const service = getService(slug);
   const { openInquiry } = useInquiry();
+  const { t, language } = useLanguage();
+  const localisedName = service ? serviceName(language, service.slug, service.name) : '';
+  const localisedSummary = service ? serviceSummary(language, service.slug, service.summary) : '';
 
   usePageMeta({
     title: service ? serviceTitle(service, site.city) : 'Service not found',
@@ -56,18 +61,18 @@ export function ServiceDetailPage() {
             <ol className="flex flex-wrap items-center gap-2">
               <li>
                 <Link to="/" className="link-underline hover:text-paper">
-                  Home
+                  {t('nav.home')}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
                 <Link to="/services" className="link-underline hover:text-paper">
-                  Services
+                  {t('nav.services')}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li aria-current="page" className="text-paper/90">
-                {service.name}
+                {localisedName}
               </li>
             </ol>
           </nav>
@@ -78,14 +83,14 @@ export function ServiceDetailPage() {
                 <ColorBar className="w-10" />
                 {group.name}
               </p>
-              <h1 className="display-lg mt-5">{service.name}</h1>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-mute-2">{service.tagline}</p>
+              <h1 className="display-lg mt-5">{localisedName}</h1>
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-mute-2">{localisedSummary}</p>
               <div className="mt-8 flex flex-wrap gap-4">
                 <Button size="lg" onClick={() => openInquiry(service.slug)} withArrow>
-                  Get a Quote
+                  {t('common.getQuote')}
                 </Button>
                 <a href={telHref()} className={buttonStyles({ variant: 'outline-light', size: 'lg' })}>
-                  Call {site.phone.display}
+                  {t('common.callNow')} {site.phone.display}
                 </a>
               </div>
             </div>
@@ -118,6 +123,11 @@ export function ServiceDetailPage() {
                 <RegistrationMark className="size-3.5" />
                 About this service
               </p>
+              {language !== 'en' && (
+                <p className="mt-4 border-l-2 border-accent pl-4 text-sm leading-relaxed text-mute">
+                  {t('lang.note')}
+                </p>
+              )}
               <div className="mt-6 space-y-5 text-lg leading-relaxed text-mute">
                 {service.description.map((paragraph) => (
                   <p key={paragraph.slice(0, 32)}>{paragraph}</p>
@@ -150,10 +160,10 @@ export function ServiceDetailPage() {
                 </ul>
                 <div className="mt-7 border-t border-ink/12 pt-6">
                   <p className="text-sm leading-relaxed text-mute">
-                    Share your size, quantity and deadline — we will confirm the right process and quote for it.
+                    {t('services.shareDetails', 'Share your size, quantity and deadline — we will confirm the right process and quote for it.')}
                   </p>
                   <Button className="mt-5 w-full" onClick={() => openInquiry(service.slug)} withArrow>
-                    Get a Quote
+                    {t('common.getQuote')}
                   </Button>
                 </div>
               </div>
@@ -180,7 +190,7 @@ export function ServiceDetailPage() {
         <Section theme="paper-2">
           <Container>
             <SectionHeading
-              eyebrow="Related services"
+              eyebrow={t('services.related')}
               size="md"
               title={
                 <>
@@ -225,7 +235,7 @@ export function ServiceDetailPage() {
               </p>
             </div>
             <Button size="lg" onClick={() => openInquiry(service.slug)} withArrow>
-              Get a Quote
+              {t('common.getQuote')}
             </Button>
           </div>
         </Container>

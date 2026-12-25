@@ -11,6 +11,7 @@ import { serviceGroups } from '@/data/services';
 import { site, telHref, mailto } from '@/config/site';
 import { breadcrumbSchema, localBusinessSchema } from '@/lib/schema';
 import { usePageMeta } from '@/lib/seo';
+import { useLanguage } from '@/i18n';
 
 const PRINCIPLES = [
   {
@@ -33,6 +34,7 @@ const PRINCIPLES = [
 
 export function AboutPage() {
   const { openInquiry } = useInquiry();
+  const { t } = useLanguage();
 
   usePageMeta({
     title: 'About Us — A Complete Print & Production Studio',
@@ -51,10 +53,10 @@ export function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="About us"
+        eyebrow={t('nav.about')}
         title={
           <>
-            A complete digital & <span className="accent-serif">printing solution</span>
+            {t('about.title1')} <span className="accent-serif">{t('about.titleAccent')}</span>
           </>
         }
         description={`${site.name} — ${site.tagline}. One studio where design, print, signage, laser work and finishing happen side by side.`}

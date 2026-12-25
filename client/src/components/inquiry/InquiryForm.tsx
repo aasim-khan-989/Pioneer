@@ -7,12 +7,14 @@ import { services } from '@/data/services';
 import { serviceGroups } from '@/data/services';
 import { Button } from '@/components/ui/Button';
 import { site, telHref, mailto } from '@/config/site';
+import { useLanguage } from '@/i18n';
+import { serviceName } from '@/i18n/services';
 import { cn } from '@/lib/utils';
 
-const CONTACT_OPTIONS: Array<{ value: ContactMethod; label: string; hint?: string }> = [
-  { value: 'phone', label: 'Phone call' },
-  { value: 'whatsapp', label: 'WhatsApp', hint: site.whatsapp.enabled ? undefined : 'coming soon' },
-  { value: 'email', label: 'Email' },
+const CONTACT_OPTIONS: Array<{ value: ContactMethod; labelKey: string; hintKey?: string }> = [
+  { value: 'phone', labelKey: 'form.methodPhone' },
+  { value: 'whatsapp', labelKey: 'form.methodWhatsapp', hintKey: site.whatsapp.enabled ? undefined : 'form.comingSoon' },
+  { value: 'email', labelKey: 'form.methodEmail' },
 ];
 
 export interface InquiryFormProps {
@@ -33,6 +35,7 @@ type Phase = 'idle' | 'sending' | 'done';
  * call/email fallback instead of a dead end.
  */
 export function InquiryForm({ initialService, sourcePage, onSuccess, className }: InquiryFormProps) {
+  const { t, language } = useLanguage();
   const [phase, setPhase] = useState<Phase>('idle');
   const [serverError, setServerError] = useState<string | null>(null);
   const [offlineFallback, setOfflineFallback] = useState(false);
@@ -90,20 +93,18 @@ export function InquiryForm({ initialService, sourcePage, onSuccess, className }
     return (
       <div className={cn('border border-ink/15 bg-paper-2 p-8 text-center', className)}>
         <CheckCircle2 className="mx-auto size-12 text-success" strokeWidth={1.5} />
-        <h3 className="display-sm mt-5">{duplicate ? 'We already have your inquiry' : 'Inquiry received'}</h3>
+        <h3 className="display-sm mt-5">{t(duplicate ? 'form.successDuplicateTitle' : 'form.successTitle')}</h3>
         <p className="mx-auto mt-3 max-w-md leading-relaxed text-mute">
-          {duplicate
-            ? 'This inquiry reached us a moment ago. Our team will get back to you shortly.'
-            : 'Thank you. Our team will review your requirement and get back to you shortly.'}
+          {t(duplicate ? 'form.successDuplicateBody' : 'form.successBody')}
         </p>
         <p className="mt-6 text-sm text-mute">
-          Need a quicker answer?{' '}
+          {t('form.successFaster')}{' '}
           <a href={telHref()} className="link-underline font-semibold text-ink">
-            Call {site.phone.display}
+            {t('common.callNow')} {site.phone.display}
           </a>{' '}
-          or{' '}
+          {t('form.orEmail', 'or')}{' '}
           <a href={mailto()} className="link-underline font-semibold text-ink">
-            email us
+            {t('common.emailUs')}
           </a>
           .
         </p>
@@ -130,64 +131,68 @@ export function InquiryForm({ initialService, sourcePage, onSuccess, className }
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="inq-name" className="eyebrow mb-2 block text-ink">
-            Full name *
+            {t('form.name')}
           </label>
           <input
             id="inq-name"
             type="text"
             autoComplete="name"
-            placeholder="Your name"
+            placeholder={t('form.namePlaceholder')}
             value={form.name}
             onChange={(event) => set('name', event.target.value)}
             aria-invalid={Boolean(fieldErrors.name)}
             className={inputClass(fieldErrors.name)}
           />
-          {fieldErrors.name && <p className="mt-1.5 text-sm text-danger">{fieldErrors.name}</p>}
+          {fieldErrors.name && <p className="mt-1.5 text-sm text-danger">{t('form.errName')}</p>}
         </div>
         <div>
           <label htmlFor="inq-phone" className="eyebrow mb-2 block text-ink">
-            Phone *
+            {t('form.phone')}
           </label>
           <input
             id="inq-phone"
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            placeholder="Your phone number"
+            placeholder={t('form.phonePlaceholder')}
             value={form.phone}
             onChange={(event) => set('phone', event.target.value)}
             aria-invalid={Boolean(fieldErrors.phone)}
             className={inputClass(fieldErrors.phone)}
           />
-          {fieldErrors.phone && <p className="mt-1.5 text-sm text-danger">{fieldErrors.phone}</p>}
+          {fieldErrors.phone && (
+            <p className="mt-1.5 text-sm text-danger">
+              {t(form.phone.trim() ? 'form.errPhone' : 'form.errPhoneEmpty')}
+            </p>
+          )}
         </div>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label htmlFor="inq-email" className="eyebrow mb-2 block text-ink">
-            Email (optional)
+            {t('form.email')}
           </label>
           <input
             id="inq-email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t('form.emailPlaceholder')}
             value={form.email}
             onChange={(event) => set('email', event.target.value)}
             aria-invalid={Boolean(fieldErrors.email)}
             className={inputClass(fieldErrors.email)}
           />
-          {fieldErrors.email && <p className="mt-1.5 text-sm text-danger">{fieldErrors.email}</p>}
+          {fieldErrors.email && <p className="mt-1.5 text-sm text-danger">{t('form.errEmail')}</p>}
         </div>
         <div>
           <label htmlFor="inq-quantity" className="eyebrow mb-2 block text-ink">
-            Quantity (optional)
+            {t('form.quantity')}
           </label>
           <input
             id="inq-quantity"
             type="text"
-            placeholder='e.g. "100 pieces"'
+            placeholder={t('form.quantityPlaceholder')}
             value={form.quantity}
             onChange={(event) => set('quantity', event.target.value)}
             aria-invalid={Boolean(fieldErrors.quantity)}
@@ -199,7 +204,7 @@ export function InquiryForm({ initialService, sourcePage, onSuccess, className }
 
       <div>
         <label htmlFor="inq-service" className="eyebrow mb-2 block text-ink">
-          Service required *
+          {t('form.service')}
         </label>
         <select
           id="inq-service"
@@ -208,47 +213,47 @@ export function InquiryForm({ initialService, sourcePage, onSuccess, className }
           aria-invalid={Boolean(fieldErrors.service)}
           className={cn(inputClass(fieldErrors.service), 'appearance-none pr-10')}
         >
-          <option value={GENERAL_INQUIRY_SLUG}>Not sure / something else</option>
+          <option value={GENERAL_INQUIRY_SLUG}>{t('form.serviceNone')}</option>
           {serviceGroups.map((group) => (
             <optgroup key={group.slug} label={group.name}>
               {services
                 .filter((service) => service.group === group.slug)
                 .map((service) => (
                   <option key={service.slug} value={service.slug}>
-                    {service.name}
+                    {serviceName(language, service.slug, service.name)}
                   </option>
                 ))}
             </optgroup>
           ))}
         </select>
-        {fieldErrors.service && <p className="mt-1.5 text-sm text-danger">{fieldErrors.service}</p>}
+        {fieldErrors.service && <p className="mt-1.5 text-sm text-danger">{t('form.errService')}</p>}
       </div>
 
       <div>
         <label htmlFor="inq-description" className="eyebrow mb-2 block text-ink">
-          Project details *
+          {t('form.description')}
         </label>
         <textarea
           id="inq-description"
           rows={4}
-          placeholder="Tell us what you need — size, material, quantity, deadline, or anything else that helps."
+          placeholder={t('form.descriptionPlaceholder')}
           value={form.description}
           onChange={(event) => set('description', event.target.value)}
           aria-invalid={Boolean(fieldErrors.description)}
           className={cn(inputClass(fieldErrors.description), 'h-auto resize-y py-3')}
         />
-        {fieldErrors.description && <p className="mt-1.5 text-sm text-danger">{fieldErrors.description}</p>}
+        {fieldErrors.description && <p className="mt-1.5 text-sm text-danger">{t('form.errDescription')}</p>}
       </div>
 
       <fieldset>
-        <legend className="eyebrow mb-2 text-ink">Preferred contact method *</legend>
+        <legend className="eyebrow mb-2 text-ink">{t('form.contactMethod')}</legend>
         <div className="grid grid-cols-3 gap-2 sm:max-w-md">
           {CONTACT_OPTIONS.map((option) => (
             <label
               key={option.value}
               className={cn(
-                'flex cursor-pointer items-center justify-center gap-2 rounded-sm border px-3 py-2.5 text-sm font-semibold transition-colors',
-                option.hint && 'cursor-not-allowed opacity-50',
+                'flex cursor-pointer items-center justify-center gap-2 rounded-sm border px-3 py-2.5 text-center text-sm font-semibold transition-colors',
+                option.hintKey && 'cursor-not-allowed opacity-50',
                 form.contactMethod === option.value
                   ? 'border-ink bg-ink text-paper'
                   : 'border-ink/25 text-ink hover:border-ink',
@@ -260,14 +265,17 @@ export function InquiryForm({ initialService, sourcePage, onSuccess, className }
                 value={option.value}
                 checked={form.contactMethod === option.value}
                 onChange={() => set('contactMethod', option.value)}
-                disabled={Boolean(option.hint)}
+                disabled={Boolean(option.hintKey)}
                 className="sr-only"
               />
-              {option.label}
+              {t(option.labelKey)}
+              {option.hintKey && (
+                <span className="block w-full text-[0.625rem] font-normal opacity-75">{t(option.hintKey)}</span>
+              )}
             </label>
           ))}
         </div>
-        {fieldErrors.contactMethod && <p className="mt-1.5 text-sm text-danger">{fieldErrors.contactMethod}</p>}
+        {fieldErrors.contactMethod && <p className="mt-1.5 text-sm text-danger">{t('form.errContactMethod')}</p>}
       </fieldset>
 
       {serverError && (
@@ -276,30 +284,26 @@ export function InquiryForm({ initialService, sourcePage, onSuccess, className }
 
       {offlineFallback && (
         <div className="rounded-sm border border-warning/50 bg-warning/10 px-4 py-3 text-sm">
-          <p className="font-semibold">The inquiry form is temporarily unavailable.</p>
+          <p className="font-semibold">{t('form.offlineTitle')}</p>
           <p className="mt-1 text-mute">
-            Please{' '}
+            {t('form.offlineBody')}{' '}
             <a href={telHref()} className="link-underline font-semibold text-ink">
-              call {site.phone.display}
+              {t('common.callNow')} {site.phone.display}
             </a>{' '}
-            or{' '}
+            /{' '}
             <a href={mailto()} className="link-underline font-semibold text-ink">
-              email {site.email.primary}
-            </a>{' '}
-            — we will pick it up from there.
+              {site.email.primary}
+            </a>
           </p>
         </div>
       )}
 
       <Button type="submit" size="lg" disabled={phase === 'sending'} className="w-full sm:w-auto">
-        {phase === 'sending' ? 'Sending…' : 'Send inquiry'}
+        {phase === 'sending' ? t('form.sending') : t('form.submit')}
         <Send className="size-4" strokeWidth={1.75} />
       </Button>
 
-      <p className="text-xs leading-relaxed text-mute">
-        By sending this inquiry you agree that we may contact you about it. We use your details only to respond — see
-        our privacy notice.
-      </p>
+      <p className="text-xs leading-relaxed text-mute">{t('form.privacyNote')}</p>
     </form>
   );
 }
