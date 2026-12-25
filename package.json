@@ -1,0 +1,21 @@
+{
+  "name": "pioneer-enterprises",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pioneer Enterprises — Total Digital & Printing Solution. Public website, inquiry API and admin dashboard.",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "setup": "npm install --prefix client && npm install --prefix server",
+    "dev": "node scripts/dev.mjs",
+    "dev:client": "npm run dev --prefix client",
+    "dev:server": "npm run dev --prefix server",
+    "build": "npm run build --prefix server && npm run build --prefix client",
+    "start": "npm run start --prefix server",
+    "typecheck": "npm run typecheck --prefix client && npm run typecheck --prefix server",
+    "test": "npm run test --prefix server && npm run test --prefix client",
+    "migrate": "npm run migrate --prefix server",
+    "seed:admin": "npm run seed:admin --prefix server"
+  }
+}
