@@ -1,0 +1,36 @@
+{
+  "name": "pioneer-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "REST API for Pioneer Enterprises: inquiries, services, consent-based analytics and admin.",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",
+    "test": "node --import tsx --test --test-force-exit \"test/**/*.test.ts\"",
+    "migrate": "tsx src/scripts/migrate.ts",
+    "migrate:prod": "node dist/scripts/migrate.js",
+    "seed:admin": "tsx src/scripts/create-admin.ts",
+    "seed:admin:prod": "node dist/scripts/create-admin.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
