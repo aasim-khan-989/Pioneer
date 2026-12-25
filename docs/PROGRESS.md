@@ -66,10 +66,30 @@
 - Full puppeteer QA pass repeated after admin work: all green.
 - README rewritten (commands, env, database setup, deployment pointer); `docs/API.md`, `docs/DEPLOYMENT.md` written.
 
+## Trilingual UI — English / हिन्दी / मराठी ✅
+
+- `client/src/i18n/`: `LanguageProvider` (localStorage `pioneer.language`, sets `<html lang>`), dictionaries
+  `en.ts` (default) / `hi.ts` / `mr.ts`, plus per-service localised name/summary with English fallback.
+- Header dropdown switcher + mobile-menu language row; all major headings, hero, forms, dialog, footer,
+  consent banner, 404 and privacy header translated.
+- Long-form service/about/privacy bodies stay English with a visible "translation in progress" note
+  (`lang.note`) until professional translation is supplied.
+- QA script extended: language switch en→hi→mr, persistence across reload, reset — all pass.
+
+## Admin dashboard frontend ✅
+
+- `client/src/features/admin/`: `AdminApp` (session bootstrap via `/admin/me`, range filter, sample-data
+  banner), `LoginView` (surfaces API errors incl. 503 no-DB), `DashboardView` (KPI cards, SVG traffic chart,
+  top pages/services, recent inquiries), `InquiriesPanel` (search, status filters, pagination, expandable
+  detail, optimistic status updates with rollback).
+- Lazy-loaded chunk (~17 kB gzip 4.7 kB) at `/admin`, outside the public layout.
+- Puppeteer QA: login form renders, no public chrome, error surfaces on bad credentials, public site unaffected.
+
 ## Awaiting owner input
 
 - Logo image file (current logo is a typographic treatment).
 - Confirmed phone format for E.164 / WhatsApp enablement (`site.whatsapp.enabled` stays `false`).
 - Address / city / service area / working hours (config fields left empty; UI hides them).
 - Real project photographs to replace illustrative stock.
+- Professional Hindi/Marathi translation of long-form service, about and privacy copy.
 - Hosted PostgreSQL credentials (`DATABASE_URL`) to switch admin from sample data to live data.
