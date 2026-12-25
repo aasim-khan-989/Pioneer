@@ -1,0 +1,7 @@
+# Pioneer Enterprises — pioneerent.in
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://pioneerent.in/sitemap.xml
