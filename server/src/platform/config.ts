@@ -36,10 +36,18 @@ function required(name: string, fallback: string): string {
   return value && value.length > 0 ? value : fallback;
 }
 
+/** Comma-separated env value → trimmed string list. */
+function list(name: string, fallback: string): string[] {
+  return required(name, fallback)
+    .split(',')
+    .map((item) => item.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
 export const config = {
   port: Number(process.env.PORT ?? 4000),
-  /** Where the client runs in development, for CORS credentials. */
-  clientOrigin: required('CLIENT_ORIGIN', 'http://localhost:5173'),
+  /** Where the client runs in development, for CORS credentials. Comma-separated list. */
+  clientOrigins: list('CLIENT_ORIGIN', 'http://localhost:5173'),
   /** Empty means the database is optional and the server runs in sample mode. */
   databaseUrl: process.env.DATABASE_URL?.trim() ?? '',
   /** Secret for signing cookies. A development fallback keeps local runs simple. */
