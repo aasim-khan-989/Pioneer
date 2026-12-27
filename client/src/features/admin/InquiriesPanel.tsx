@@ -18,14 +18,15 @@ const STATUS_STYLE: Record<InquiryStatus, string> = {
   closed: 'border-ink/15 text-mute',
 };
 
-function StatusSelect({ value, onSet }: { value: InquiryStatus; onSet: (next: InquiryStatus) => void }) {
+function StatusSelect({ value, saving, onSet }: { value: InquiryStatus; saving?: boolean; onSet: (next: InquiryStatus) => void }) {
   return (
     <label className="flex items-center gap-1.5 text-xs">
       <span className="sr-only">Status</span>
       <select
         value={value}
+        disabled={saving}
         onChange={(e) => onSet(e.target.value as InquiryStatus)}
-        className="cursor-pointer rounded-sm border border-ink/20 bg-paper px-2 py-1.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none"
+        className="cursor-pointer rounded-sm border border-ink/20 bg-paper px-2 py-1.5 text-xs font-semibold text-ink focus:border-ink focus:outline-none disabled:cursor-wait disabled:opacity-50"
       >
         {INQUIRY_STATUSES.map((status) => (
           <option key={status} value={status}>
@@ -33,6 +34,7 @@ function StatusSelect({ value, onSet }: { value: InquiryStatus; onSet: (next: In
           </option>
         ))}
       </select>
+      {saving && <Loader2 className="size-3.5 animate-spin text-mute" aria-label="Saving status" />}
     </label>
   );
 }
@@ -50,39 +52,53 @@ export function InquiriesPanel() {
   const [notice, setNotice] = useState<string | null>(null);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
+  const [savingId, setSavingId] = useState<string | null>(null);
   const [purgeTarget, setPurgeTarget] = useState<'inquiries' | 'analytics'>('analytics');
   const [purgeDays, setPurgeDays] = useState('90');
 
-  const load = useCallback(async (current: { status: InquiryStatus | ''; q: string; page: number }) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const { data, meta } = await listInquiries({
-        status: current.status || undefined,
-        q: current.q.trim() || undefined,
-        page: current.page,
-        limit: 20,
-      });
-      setRows(data);
-      setMeta({ total: meta.total, pages: meta.pages, source: meta.source });
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not load inquiries.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const load = useCallback(
+    async (current: { status: InquiryStatus | ''; q: string; page: number }, options?: { silent?: boolean }) => {
+      if (!options?.silent) setLoading(true);
+      setError(null);
+      try {
+        const { data, meta } = await listInquiries({
+          status: current.status || undefined,
+          q: current.q.trim() || undefined,
+          page: current.page,
+          limit: 20,
+        });
+        setRows(data);
+        setMeta({ total: meta.total, pages: meta.pages, source: meta.source });
+      } catch (err) {
+        if (!options?.silent) setError(err instanceof ApiError ? err.message : 'Could not load inquiries.');
+      } finally {
+        if (!options?.silent) setLoading(false);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     void load({ status, q, page });
   }, [load, status, page, q]);
 
   const changeStatus = async (inquiry: InquiryRecord, next: InquiryStatus) => {
-    setRows((current) => current.map((r) => (r.id === inquiry.id ? { ...r, status: next } : r)));
+    setError(null);
+    setNotice(null);
+    setRows((current) =>
+      current.map((r) => (r.id === inquiry.id ? { ...r, status: next, updatedAt: new Date().toISOString() } : r)),
+    );
+    setSavingId(inquiry.id);
     try {
       await setInquiryStatus(inquiry.id, { status: next });
+      setNotice(`Saved — ${inquiry.name} is now “${STATUS_LABEL[next]}”.`);
+      // Refresh quietly so the list matches the active status filter (no spinner flash).
+      await load({ status, q, page }, { silent: true });
     } catch (err) {
       setRows((current) => current.map((r) => (r.id === inquiry.id ? { ...r, status: inquiry.status } : r)));
       setError(err instanceof ApiError ? err.message : 'Could not update the inquiry.');
+    } finally {
+      setSavingId(null);
     }
   };
 
@@ -324,7 +340,7 @@ export function InquiriesPanel() {
                     <span className={`hidden rounded-sm border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide sm:inline ${STATUS_STYLE[inquiry.status]}`}>
                       {STATUS_LABEL[inquiry.status]}
                     </span>
-                    <StatusSelect value={inquiry.status} onSet={(next) => void changeStatus(inquiry, next)} />
+                    <StatusSelect value={inquiry.status} saving={savingId === inquiry.id} onSet={(next) => void changeStatus(inquiry, next)} />
                     <button
                       type="button"
                       onClick={() => void removeSingle(inquiry)}
