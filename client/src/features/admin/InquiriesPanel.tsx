@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Trash2 } from 'lucide-react';
 import { ApiError } from '@/lib/api';
 import { INQUIRY_STATUSES, type InquiryRecord, type InquiryStatus } from '@/lib/api-types';
-import { deleteInquiry, deleteSelectedInquiries, listInquiries, purgeData, setInquiryStatus } from './adminApi';
+import { deleteInquiry, deleteSelectedInquiries, listInquiries, setInquiryStatus } from './adminApi';
 
 const STATUS_LABEL: Record<InquiryStatus, string> = {
   new: 'New',
@@ -40,7 +40,7 @@ function StatusSelect({ value, saving, onSet }: { value: InquiryStatus; saving?:
 }
 
 /** Inquiry management: filters, list, status updates, selection + deletion, expandable detail. */
-export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }) {
+export function InquiriesPanel({ onDataChanged, reloadSignal }: { onDataChanged?: () => void; reloadSignal?: number }) {
   const [status, setStatus] = useState<InquiryStatus | ''>('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -53,8 +53,6 @@ export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [purgeTarget, setPurgeTarget] = useState<'inquiries' | 'analytics'>('analytics');
-  const [purgeDays, setPurgeDays] = useState('90');
 
   const load = useCallback(
     async (current: { status: InquiryStatus | ''; q: string; page: number }, options?: { silent?: boolean }) => {
@@ -81,6 +79,15 @@ export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }
   useEffect(() => {
     void load({ status, q, page });
   }, [load, status, page, q]);
+
+  // Reload when the Storage cleanup section (bottom of the page) deletes inquiries.
+  const lastSignal = useRef(reloadSignal);
+  useEffect(() => {
+    if (reloadSignal === undefined || reloadSignal === lastSignal.current) return;
+    lastSignal.current = reloadSignal;
+    void load({ status, q, page });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reloadSignal]);
 
   const changeStatus = async (inquiry: InquiryRecord, next: InquiryStatus) => {
     setError(null);
@@ -165,35 +172,6 @@ export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }
     }
   };
 
-  const runPurge = async () => {
-    const days = Number(purgeDays);
-    if (!Number.isInteger(days) || days < 0 || days > 365) {
-      setError('Enter a whole number of days between 0 and 365 (0 deletes everything).');
-      return;
-    }
-    const what = purgeTarget === 'analytics' ? 'analytics data (visits, events, sessions)' : 'inquiries';
-    const scope = days === 0 ? 'ALL' : `older than ${days} days`;
-    if (!window.confirm(`Permanently delete ${scope} ${what}? This cannot be undone.`)) return;
-    setDeleting(true);
-    setError(null);
-    setNotice(null);
-    try {
-      const { data } = await purgeData(purgeTarget, days);
-      setNotice(
-        purgeTarget === 'analytics'
-          ? `Deleted ${data.deleted} visitor session(s) and all their page views and events.`
-          : `Deleted ${data.deleted} ${data.deleted === 1 ? 'inquiry' : 'inquiries'}.`,
-      );
-      setSelected(new Set());
-      await load({ status, q, page });
-      onDataChanged?.();
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not run the cleanup.');
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -273,37 +251,6 @@ export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }
           >
             <Trash2 className="size-3.5" /> Delete selected ({selected.size})
           </button>
-          <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-mute">
-            <span className="font-semibold">Storage cleanup:</span>
-            <select
-              value={purgeTarget}
-              onChange={(e) => setPurgeTarget(e.target.value as 'inquiries' | 'analytics')}
-              className="cursor-pointer rounded-sm border border-ink/20 bg-paper px-2 py-1.5 font-semibold text-ink focus:border-ink focus:outline-none"
-              aria-label="What to clean up"
-            >
-              <option value="analytics">Analytics data</option>
-              <option value="inquiries">Inquiries</option>
-            </select>
-            <span>older than</span>
-            <input
-              type="number"
-              min={0}
-              max={365}
-              value={purgeDays}
-              onChange={(e) => setPurgeDays(e.target.value)}
-              className="w-16 rounded-sm border border-ink/20 bg-paper px-2 py-1.5 tabular text-ink focus:border-ink focus:outline-none"
-              aria-label="Days"
-            />
-            <span>days</span>
-            <button
-              type="button"
-              onClick={() => void runPurge()}
-              disabled={deleting}
-              className="cursor-pointer rounded-sm border border-ink/30 px-3 py-1.5 font-semibold text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              Clean up
-            </button>
-          </div>
         </div>
       )}
 
@@ -312,7 +259,7 @@ export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }
           <Loader2 className="size-4 animate-spin" /> Loading…
         </p>
       ) : rows.length === 0 ? (
-        <p className="mt-6 text-sm text-mute-2">No inquiries match this view. You can still clean up stored data with the controls above.</p>
+        <p className="mt-6 text-sm text-mute-2">No inquiries match this view. Try a different filter or clear the search — the Storage cleanup at the bottom of the page deletes stored data in bulk.</p>
       ) : (
         <ul className="mt-5 divide-y divide-ink/10 border border-ink/10 bg-paper">
           {rows.map((inquiry) => {

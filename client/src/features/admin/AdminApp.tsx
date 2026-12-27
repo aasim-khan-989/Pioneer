@@ -5,6 +5,7 @@ import type { DashboardData } from '@/lib/api-types';
 import { LoginView } from './LoginView';
 import { DashboardView, RecentInquiries } from './DashboardView';
 import { InquiriesPanel } from './InquiriesPanel';
+import { StorageCleanup } from './StorageCleanup';
 import { adminLogout, fetchStats, fetchMe } from './adminApi';
 
 type Phase = 'checking' | 'anonymous' | 'ready';
@@ -31,6 +32,8 @@ export default function AdminApp() {
   /** Bumped whenever the inquiries panel mutates data; triggers a dashboard refetch. */
   const [dataVersion, setDataVersion] = useState(0);
   const notifyDataChanged = useCallback(() => setDataVersion((v) => v + 1), []);
+  /** Bumped when Storage cleanup deletes inquiries; makes the inquiries list reload. */
+  const [inquiriesVersion, setInquiriesVersion] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -153,8 +156,14 @@ export default function AdminApp() {
         ) : dashboard ? (
           <div className="space-y-14">
             <DashboardView data={dashboard} />
-            <InquiriesPanel onDataChanged={notifyDataChanged} />
+            <InquiriesPanel onDataChanged={notifyDataChanged} reloadSignal={inquiriesVersion} />
             <RecentInquiries inquiries={dashboard.recentInquiries} />
+            <StorageCleanup
+              onChanged={() => {
+                notifyDataChanged();
+                setInquiriesVersion((v) => v + 1);
+              }}
+            />
           </div>
         ) : null}
       </main>
