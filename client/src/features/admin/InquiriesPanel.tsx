@@ -40,7 +40,7 @@ function StatusSelect({ value, saving, onSet }: { value: InquiryStatus; saving?:
 }
 
 /** Inquiry management: filters, list, status updates, selection + deletion, expandable detail. */
-export function InquiriesPanel() {
+export function InquiriesPanel({ onDataChanged }: { onDataChanged?: () => void }) {
   const [status, setStatus] = useState<InquiryStatus | ''>('');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -94,6 +94,7 @@ export function InquiriesPanel() {
       setNotice(`Saved — ${inquiry.name} is now “${STATUS_LABEL[next]}”.`);
       // Refresh quietly so the list matches the active status filter (no spinner flash).
       await load({ status, q, page }, { silent: true });
+      onDataChanged?.();
     } catch (err) {
       setRows((current) => current.map((r) => (r.id === inquiry.id ? { ...r, status: inquiry.status } : r)));
       setError(err instanceof ApiError ? err.message : 'Could not update the inquiry.');
@@ -136,6 +137,7 @@ export function InquiriesPanel() {
         return next;
       });
       await load({ status, q, page });
+      onDataChanged?.();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not delete the inquiry.');
     } finally {
@@ -155,6 +157,7 @@ export function InquiriesPanel() {
       setNotice(`Deleted ${data.deleted} ${data.deleted === 1 ? 'inquiry' : 'inquiries'}.`);
       setSelected(new Set());
       await load({ status, q, page });
+      onDataChanged?.();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not delete the selected inquiries.');
     } finally {
@@ -183,6 +186,7 @@ export function InquiriesPanel() {
       );
       setSelected(new Set());
       await load({ status, q, page });
+      onDataChanged?.();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not run the cleanup.');
     } finally {

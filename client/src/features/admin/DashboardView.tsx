@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
-import type { DailyPoint, DashboardData } from '@/lib/api-types';
+import { useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import type { DailyPoint, DashboardData, InquiryRecord } from '@/lib/api-types';
 
 /** Height of the traffic chart in pixels. */
 const CHART_H = 120;
@@ -96,6 +97,76 @@ const STATUS_LABEL: Record<string, string> = {
   closed: 'Closed',
 };
 
+const STATUS_STYLE: Record<string, string> = {
+  new: 'border-accent bg-accent/15 text-ink',
+  in_progress: 'border-ink/30 text-ink',
+  converted: 'border-ink bg-ink text-paper',
+  closed: 'border-ink/15 text-mute',
+};
+
+/** One collapsible recent-inquiry row; closed by default, expands to full detail. */
+function RecentInquiryRow({ inquiry }: { inquiry: InquiryRecord }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer flex-wrap items-baseline justify-between gap-x-6 gap-y-1 p-4 text-left transition-colors hover:bg-paper-2"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-ink">
+            {inquiry.name} · <span className="font-normal text-mute">{inquiry.phone}</span>
+          </span>
+          <span className="mt-0.5 block truncate text-sm text-mute">
+            {inquiry.service?.name ?? 'General'} — {inquiry.description}
+          </span>
+        </span>
+        <span className="flex shrink-0 items-center gap-3 text-xs">
+          <span className={`rounded-sm border px-2 py-0.5 font-semibold ${STATUS_STYLE[inquiry.status] ?? 'border-ink/20 text-ink'}`}>
+            {STATUS_LABEL[inquiry.status] ?? inquiry.status}
+          </span>
+          <time className="text-mute tabular">{inquiry.createdAt.slice(0, 10)}</time>
+          <ChevronDown className={`size-4 text-mute transition-transform ${open ? 'rotate-180' : ''}`} />
+        </span>
+      </button>
+      {open && (
+        <dl className="grid gap-x-8 gap-y-3 border-t border-ink/10 bg-paper-2 px-4 py-4 text-sm sm:grid-cols-2">
+          <div>
+            <dt className="eyebrow text-mute">Phone</dt>
+            <dd className="mt-1 tabular">{inquiry.phone}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-mute">Email</dt>
+            <dd className="mt-1">{inquiry.email ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-mute">Service</dt>
+            <dd className="mt-1">{inquiry.service?.name ?? 'General'}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-mute">Quantity</dt>
+            <dd className="mt-1">{inquiry.quantity ?? '—'}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-mute">Preferred contact</dt>
+            <dd className="mt-1 capitalize">{inquiry.contactMethod}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-mute">Source page</dt>
+            <dd className="mt-1 truncate">{inquiry.sourcePage ?? '—'}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="eyebrow text-mute">Project description</dt>
+            <dd className="mt-1 leading-relaxed">{inquiry.description}</dd>
+          </div>
+        </dl>
+      )}
+    </li>
+  );
+}
+
 /** Overview: KPI cards, traffic chart, top pages/services, recent inquiries. */
 export function DashboardView({ data }: { data: DashboardData }) {
   const totals = data.totals;
@@ -128,33 +199,43 @@ export function DashboardView({ data }: { data: DashboardData }) {
         />
       </section>
 
-      <section>
-        <h2 className="display-sm">Recent inquiries</h2>
-        {data.recentInquiries.length === 0 ? (
-          <p className="mt-4 text-sm text-mute-2">No inquiries yet.</p>
-        ) : (
-          <ul className="mt-5 divide-y divide-ink/10 border border-ink/10 bg-paper">
-            {data.recentInquiries.map((inquiry) => (
-              <li key={inquiry.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 p-4">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">
-                    {inquiry.name} · <span className="font-normal text-mute">{inquiry.phone}</span>
-                  </p>
-                  <p className="mt-0.5 truncate text-sm text-mute">
-                    {inquiry.service?.name ?? 'General'} — {inquiry.description}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center gap-3 text-xs">
-                  <span className="rounded-sm border border-ink/20 px-2 py-0.5 font-semibold text-ink">
-                    {STATUS_LABEL[inquiry.status] ?? inquiry.status}
-                  </span>
-                  <time className="text-mute tabular">{inquiry.createdAt.slice(0, 10)}</time>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <RecentInquiries inquiries={data.recentInquiries} />
     </div>
+  );
+}
+
+/** Collapsible "Recent inquiries" section: header toggles the whole list, rows expand individually. */
+function RecentInquiries({ inquiries }: { inquiries: InquiryRecord[] }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 text-left"
+      >
+        <h2 className="display-sm">
+          Recent inquiries <span className="text-mute">({inquiries.length})</span>
+        </h2>
+        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-mute">
+          {open ? 'Hide' : 'Show'}
+          <ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </span>
+      </button>
+      {open && (
+        <div className="mt-5">
+          {inquiries.length === 0 ? (
+            <p className="text-sm text-mute-2">No inquiries yet.</p>
+          ) : (
+            <ul className="divide-y divide-ink/10 border border-ink/10 bg-paper">
+              {inquiries.map((inquiry) => (
+                <RecentInquiryRow key={inquiry.id} inquiry={inquiry} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

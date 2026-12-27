@@ -28,6 +28,9 @@ export default function AdminApp() {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [statsError, setStatsError] = useState<string | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
+  /** Bumped whenever the inquiries panel mutates data; triggers a dashboard refetch. */
+  const [dataVersion, setDataVersion] = useState(0);
+  const notifyDataChanged = useCallback(() => setDataVersion((v) => v + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,7 +63,7 @@ export default function AdminApp() {
 
   useEffect(() => {
     if (phase === 'ready') void loadStats(days);
-  }, [phase, days, loadStats]);
+  }, [phase, days, dataVersion, loadStats]);
 
   const signOut = async () => {
     try {
@@ -150,7 +153,7 @@ export default function AdminApp() {
         ) : dashboard ? (
           <div className="space-y-14">
             <DashboardView data={dashboard} />
-            <InquiriesPanel />
+            <InquiriesPanel onDataChanged={notifyDataChanged} />
           </div>
         ) : null}
       </main>
