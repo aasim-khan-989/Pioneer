@@ -231,18 +231,20 @@ export function InquiriesPanel() {
         </p>
       )}
 
-      {!loading && rows.length > 0 && (
+      {!loading && (
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border border-ink/10 bg-paper px-3.5 py-2.5">
-          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
-            <input
-              type="checkbox"
-              checked={allOnPageSelected}
-              onChange={toggleAllOnPage}
-              className="size-4 cursor-pointer accent-[currentColor]"
-              aria-label="Select all inquiries on this page"
-            />
-            Select all on page
-          </label>
+          {rows.length > 0 && (
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
+              <input
+                type="checkbox"
+                checked={allOnPageSelected}
+                onChange={toggleAllOnPage}
+                className="size-4 cursor-pointer"
+                aria-label="Select all inquiries on this page"
+              />
+              Select all on page
+            </label>
+          )}
           <button
             type="button"
             onClick={() => void removeSelected()}
@@ -290,7 +292,7 @@ export function InquiriesPanel() {
           <Loader2 className="size-4 animate-spin" /> Loading…
         </p>
       ) : rows.length === 0 ? (
-        <p className="mt-6 text-sm text-mute-2">No inquiries match this view.</p>
+        <p className="mt-6 text-sm text-mute-2">No inquiries match this view. You can still clean up stored data with the controls above.</p>
       ) : (
         <ul className="mt-5 divide-y divide-ink/10 border border-ink/10 bg-paper">
           {rows.map((inquiry) => {
