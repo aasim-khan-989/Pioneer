@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Trash2 } from 'lucide-react';
 import { ApiError } from '@/lib/api';
 import { INQUIRY_STATUSES, type InquiryRecord, type InquiryStatus } from '@/lib/api-types';
-import { listInquiries, setInquiryStatus } from './adminApi';
+import { deleteInquiry, deleteSelectedInquiries, listInquiries, purgeData, setInquiryStatus } from './adminApi';
 
 const STATUS_LABEL: Record<InquiryStatus, string> = {
   new: 'New',
@@ -37,7 +37,7 @@ function StatusSelect({ value, onSet }: { value: InquiryStatus; onSet: (next: In
   );
 }
 
-/** Inquiry management: filters, list, status updates, expandable detail. */
+/** Inquiry management: filters, list, status updates, selection + deletion, expandable detail. */
 export function InquiriesPanel() {
   const [status, setStatus] = useState<InquiryStatus | ''>('');
   const [q, setQ] = useState('');
@@ -47,6 +47,11 @@ export function InquiriesPanel() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [deleting, setDeleting] = useState(false);
+  const [purgeTarget, setPurgeTarget] = useState<'inquiries' | 'analytics'>('analytics');
+  const [purgeDays, setPurgeDays] = useState('90');
 
   const load = useCallback(async (current: { status: InquiryStatus | ''; q: string; page: number }) => {
     setLoading(true);
@@ -78,6 +83,94 @@ export function InquiriesPanel() {
     } catch (err) {
       setRows((current) => current.map((r) => (r.id === inquiry.id ? { ...r, status: inquiry.status } : r)));
       setError(err instanceof ApiError ? err.message : 'Could not update the inquiry.');
+    }
+  };
+
+  const toggleSelected = (id: string) => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const allOnPageSelected = rows.length > 0 && rows.every((r) => selected.has(r.id));
+
+  const toggleAllOnPage = () => {
+    setSelected((current) => {
+      const next = new Set(current);
+      if (allOnPageSelected) rows.forEach((r) => next.delete(r.id));
+      else rows.forEach((r) => next.add(r.id));
+      return next;
+    });
+  };
+
+  const removeSingle = async (inquiry: InquiryRecord) => {
+    if (!window.confirm(`Permanently delete the inquiry from ${inquiry.name}? This cannot be undone.`)) return;
+    setDeleting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { data } = await deleteInquiry(inquiry.id);
+      setNotice(`Deleted ${data.deleted} inquiry.`);
+      setSelected((current) => {
+        const next = new Set(current);
+        next.delete(inquiry.id);
+        return next;
+      });
+      await load({ status, q, page });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not delete the inquiry.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const removeSelected = async () => {
+    const count = selected.size;
+    if (count === 0) return;
+    if (!window.confirm(`Permanently delete ${count} selected ${count === 1 ? 'inquiry' : 'inquiries'}? This cannot be undone.`)) return;
+    setDeleting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { data } = await deleteSelectedInquiries(Array.from(selected));
+      setNotice(`Deleted ${data.deleted} ${data.deleted === 1 ? 'inquiry' : 'inquiries'}.`);
+      setSelected(new Set());
+      await load({ status, q, page });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not delete the selected inquiries.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const runPurge = async () => {
+    const days = Number(purgeDays);
+    if (!Number.isInteger(days) || days < 0 || days > 365) {
+      setError('Enter a whole number of days between 0 and 365 (0 deletes everything).');
+      return;
+    }
+    const what = purgeTarget === 'analytics' ? 'analytics data (visits, events, sessions)' : 'inquiries';
+    const scope = days === 0 ? 'ALL' : `older than ${days} days`;
+    if (!window.confirm(`Permanently delete ${scope} ${what}? This cannot be undone.`)) return;
+    setDeleting(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const { data } = await purgeData(purgeTarget, days);
+      setNotice(
+        purgeTarget === 'analytics'
+          ? `Deleted ${data.deleted} visitor session(s) and all their page views and events.`
+          : `Deleted ${data.deleted} ${data.deleted === 1 ? 'inquiry' : 'inquiries'}.`,
+      );
+      setSelected(new Set());
+      await load({ status, q, page });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Could not run the cleanup.');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -132,6 +225,65 @@ export function InquiriesPanel() {
           {error}
         </p>
       )}
+      {notice && !error && (
+        <p role="status" className="mt-4 border border-ink/20 bg-paper px-3.5 py-2.5 text-sm text-ink">
+          {notice}
+        </p>
+      )}
+
+      {!loading && rows.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border border-ink/10 bg-paper px-3.5 py-2.5">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
+            <input
+              type="checkbox"
+              checked={allOnPageSelected}
+              onChange={toggleAllOnPage}
+              className="size-4 cursor-pointer accent-[currentColor]"
+              aria-label="Select all inquiries on this page"
+            />
+            Select all on page
+          </label>
+          <button
+            type="button"
+            onClick={() => void removeSelected()}
+            disabled={selected.size === 0 || deleting}
+            className="flex cursor-pointer items-center gap-1.5 rounded-sm border border-accent px-3 py-1.5 text-xs font-bold text-accent transition-colors hover:bg-accent hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Trash2 className="size-3.5" /> Delete selected ({selected.size})
+          </button>
+          <div className="ml-auto flex flex-wrap items-center gap-2 text-xs text-mute">
+            <span className="font-semibold">Storage cleanup:</span>
+            <select
+              value={purgeTarget}
+              onChange={(e) => setPurgeTarget(e.target.value as 'inquiries' | 'analytics')}
+              className="cursor-pointer rounded-sm border border-ink/20 bg-paper px-2 py-1.5 font-semibold text-ink focus:border-ink focus:outline-none"
+              aria-label="What to clean up"
+            >
+              <option value="analytics">Analytics data</option>
+              <option value="inquiries">Inquiries</option>
+            </select>
+            <span>older than</span>
+            <input
+              type="number"
+              min={0}
+              max={365}
+              value={purgeDays}
+              onChange={(e) => setPurgeDays(e.target.value)}
+              className="w-16 rounded-sm border border-ink/20 bg-paper px-2 py-1.5 tabular text-ink focus:border-ink focus:outline-none"
+              aria-label="Days"
+            />
+            <span>days</span>
+            <button
+              type="button"
+              onClick={() => void runPurge()}
+              disabled={deleting}
+              className="cursor-pointer rounded-sm border border-ink/30 px-3 py-1.5 font-semibold text-ink transition-colors hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Clean up
+            </button>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <p className="mt-6 flex items-center gap-2 text-sm text-mute">
@@ -160,10 +312,27 @@ export function InquiriesPanel() {
                     </p>
                   </button>
                   <div className="flex shrink-0 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(inquiry.id)}
+                      onChange={() => toggleSelected(inquiry.id)}
+                      className="size-4 cursor-pointer"
+                      aria-label={`Select inquiry from ${inquiry.name}`}
+                    />
                     <span className={`hidden rounded-sm border px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide sm:inline ${STATUS_STYLE[inquiry.status]}`}>
                       {STATUS_LABEL[inquiry.status]}
                     </span>
                     <StatusSelect value={inquiry.status} onSet={(next) => void changeStatus(inquiry, next)} />
+                    <button
+                      type="button"
+                      onClick={() => void removeSingle(inquiry)}
+                      disabled={deleting}
+                      className="cursor-pointer rounded-sm border border-transparent p-1.5 text-mute transition-colors hover:border-accent/40 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
+                      aria-label={`Delete inquiry from ${inquiry.name}`}
+                      title="Delete this inquiry"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
                     <time className="text-xs text-mute tabular">{inquiry.createdAt.slice(0, 10)}</time>
                   </div>
                 </div>

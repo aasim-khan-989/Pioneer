@@ -49,3 +49,26 @@ export function listInquiries(query: InquiryQuery) {
 export function setInquiryStatus(id: string, body: InquiryStatusUpdate) {
   return api<{ data: InquiryRecord }>(`/admin/inquiries/${id}`, { method: 'PATCH', body });
 }
+
+/** DELETE /api/admin/inquiries/:id — removes one inquiry permanently. */
+export function deleteInquiry(id: string) {
+  return api<{ data: { deleted: number } }>(`/admin/inquiries/${id}`, { method: 'DELETE' });
+}
+
+/** POST /api/admin/inquiries/bulk-delete — removes the selected inquiries. */
+export function deleteSelectedInquiries(ids: string[]) {
+  return api<{ data: { deleted: number } }>('/admin/inquiries/bulk-delete', {
+    method: 'POST',
+    body: { ids },
+  });
+}
+
+export type PurgeTarget = 'inquiries' | 'analytics';
+
+/** POST /api/admin/purge — deletes rows older than N days (0 = everything). */
+export function purgeData(target: PurgeTarget, olderThanDays: number) {
+  return api<{ data: { target: PurgeTarget; deleted: number; note?: string } }>('/admin/purge', {
+    method: 'POST',
+    body: { target, olderThanDays, confirm: true },
+  });
+}

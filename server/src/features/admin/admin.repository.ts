@@ -189,3 +189,50 @@ export function mapInquiryRow(row: InquiryRow): InquiryRecord {
     updatedAt: row.updated_at.toISOString(),
   };
 }
+
+/**
+ * Delete operations. The database has limited storage on the current plan, so
+ * the admin can remove old or useless rows: individually, in bulk by id, or by
+ * age. `null` returns mean "no database".
+ */
+
+export async function deleteInquiriesByIds(ids: string[]): Promise<number | null> {
+  if (!databaseAvailable()) return null;
+  if (ids.length === 0) return 0;
+  try {
+    const result = await query('DELETE FROM inquiries WHERE id = ANY($1::uuid[])', [ids]);
+    return result.rowCount ?? 0;
+  } catch {
+    return null;
+  }
+}
+
+export async function deleteInquiriesOlderThan(days: number): Promise<number | null> {
+  if (!databaseAvailable()) return null;
+  try {
+    const result = await query(
+      `DELETE FROM inquiries WHERE created_at < now() - ($1 || ' days')::interval`,
+      [String(days)],
+    );
+    return result.rowCount ?? 0;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Deletes visitor sessions older than `days`; page_views and interaction_events
+ * cascade (ON DELETE CASCADE), so one delete clears all analytics rows.
+ */
+export async function deleteAnalyticsOlderThan(days: number): Promise<number | null> {
+  if (!databaseAvailable()) return null;
+  try {
+    const result = await query(
+      `DELETE FROM visitor_sessions WHERE last_activity < now() - ($1 || ' days')::interval`,
+      [String(days)],
+    );
+    return result.rowCount ?? 0;
+  } catch {
+    return null;
+  }
+}
