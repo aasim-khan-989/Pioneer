@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react';
 import { ApiError } from '@/lib/api';
 import type { DashboardData } from '@/lib/api-types';
 import { LoginView } from './LoginView';
-import { DashboardView } from './DashboardView';
+import { DashboardView, RecentInquiries } from './DashboardView';
 import { InquiriesPanel } from './InquiriesPanel';
 import { adminLogout, fetchStats, fetchMe } from './adminApi';
 
@@ -154,6 +154,7 @@ export default function AdminApp() {
           <div className="space-y-14">
             <DashboardView data={dashboard} />
             <InquiriesPanel onDataChanged={notifyDataChanged} />
+            <RecentInquiries inquiries={dashboard.recentInquiries} />
           </div>
         ) : null}
       </main>

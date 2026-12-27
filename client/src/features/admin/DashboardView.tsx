@@ -199,14 +199,13 @@ export function DashboardView({ data }: { data: DashboardData }) {
         />
       </section>
 
-      <RecentInquiries inquiries={data.recentInquiries} />
     </div>
   );
 }
 
-/** Collapsible "Recent inquiries" section: header toggles the whole list, rows expand individually. */
-function RecentInquiries({ inquiries }: { inquiries: InquiryRecord[] }) {
-  const [open, setOpen] = useState(true);
+/** Collapsible "Recent inquiries" section: header toggles the whole list, rows expand individually. Closed by default. */
+export function RecentInquiries({ inquiries }: { inquiries: InquiryRecord[] }) {
+  const [open, setOpen] = useState(false);
   return (
     <section>
       <button
