@@ -29,7 +29,7 @@ export function inquiryRoutes(): Router {
 
   router.get(
     '/admin/inquiries',
-    requireAdmin,
+    requireAdmin(),
     asyncHandler(async (req, res) => {
       const page = Math.max(1, Number(req.query.page ?? '1') || 1);
       const limit = Math.min(100, Math.max(1, Number(req.query.limit ?? '25') || 25));
@@ -48,7 +48,7 @@ export function inquiryRoutes(): Router {
 
   router.get(
     '/admin/inquiries/:id',
-    requireAdmin,
+    requireAdmin(),
     asyncHandler(async (req, res) => {
       const id = req.params.id ?? '';
       const record = await getInquiry(Array.isArray(id) ? (id[0] ?? '') : id);
@@ -59,7 +59,7 @@ export function inquiryRoutes(): Router {
 
   router.patch(
     '/admin/inquiries/:id',
-    requireAdmin,
+    requireAdmin(),
     asyncHandler(async (req, res) => {
       const status = (req.body as { status?: unknown } | undefined)?.status;
       if (!isStatus(status)) throw new HttpError(400, 'validation_failed', 'Unknown inquiry status.');
