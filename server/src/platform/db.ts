@@ -68,14 +68,17 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
   }
 }
 
-/** Checks connectivity for the health endpoint. */
+/** Checks connectivity for the health endpoint. Logs the reason when down. */
 export async function pingDatabase(): Promise<'up' | 'down' | 'unconfigured'> {
   if (!config.databaseUrl) return 'unconfigured';
   try {
     await query('SELECT 1');
     return 'up';
-  } catch {
+  } catch (error) {
     state = 'down';
+    // pg errors carry the reason (auth, DNS, SSL) but never the password.
+    const reason = error instanceof Error ? error.message : String(error);
+    console.error(`[db] connection failed: ${reason}`);
     return 'down';
   }
 }
