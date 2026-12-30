@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
@@ -35,16 +35,18 @@ export function createApp(): Express {
   app.use('/api', apiNotFound);
   app.use('/api', errorMiddleware(isProduction));
 
-  // Optional single-origin serving of the built client.
+  // Optional single-origin serving of the built client. The directory must be
+  // resolved to an absolute path: res.sendFile rejects relative paths.
   const staticDir = config.staticDir;
   if (staticDir && existsSync(staticDir)) {
-    app.use(express.static(staticDir, { index: false, maxAge: '1y' }));
-    app.get('*', (req, res, next) => {
+    const staticRoot = resolve(staticDir);
+    app.use(express.static(staticRoot, { index: false, maxAge: '1y' }));
+    app.use((req, res, next) => {
       if (req.path.startsWith('/api')) {
         next();
         return;
       }
-      res.sendFile(join(staticDir, 'index.html'), (error) => {
+      res.sendFile(join(staticRoot, 'index.html'), (error) => {
         if (error) next(error);
       });
     });
