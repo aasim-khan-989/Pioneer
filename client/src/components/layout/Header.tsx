@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Sticky site header. Transparent while over a page's dark opening band, then
- * solid ink on scroll; text stays light in both states.
+ * frosted ink glass on scroll with a CMYK-to-yellow live scroll-progress rail.
  */
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -26,7 +26,7 @@ export function Header() {
   ];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => setScrolled(window.scrollY > 18);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -36,8 +36,10 @@ export function Header() {
     <>
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow] duration-300 ease-out-expo',
-          scrolled || menuOpen ? 'bg-ink shadow-[0_1px_0_0_rgba(246,243,236,0.14)]' : 'bg-transparent',
+          'fixed inset-x-0 top-0 z-40 transition-[background-color,backdrop-filter,box-shadow] duration-300 ease-out-expo',
+          scrolled || menuOpen
+            ? 'bg-ink/88 shadow-[0_1px_0_0_rgba(246,243,236,0.14)] backdrop-blur-md'
+            : 'bg-transparent',
         )}
       >
         <div className="container-x flex h-20 items-center justify-between gap-6">
@@ -50,8 +52,8 @@ export function Header() {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'link-underline text-sm font-semibold tracking-tight text-paper/85 hover:text-paper',
-                    isActive && 'text-paper',
+                    'link-underline text-sm font-semibold tracking-tight text-paper/85 transition-colors hover:text-paper',
+                    isActive && 'text-accent',
                   )
                 }
               >
@@ -72,11 +74,14 @@ export function Header() {
             onClick={() => setMenuOpen(true)}
             aria-label={t('nav.menu')}
             aria-expanded={menuOpen}
-            className="grid size-11 cursor-pointer place-items-center rounded-sm text-paper transition-colors hover:bg-paper/10 lg:hidden"
+            className="grid size-11 cursor-pointer place-items-center rounded-sm text-paper transition-colors hover:bg-paper/10 active:scale-95 lg:hidden"
           >
             <Menu className="size-6" strokeWidth={1.75} />
           </button>
         </div>
+
+        {/* Continuous CMYK-to-accent scroll progress hairline */}
+        <span className="scroll-rail" aria-hidden="true" />
       </header>
 
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} items={NAV} />

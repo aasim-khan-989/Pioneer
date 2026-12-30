@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { Container, Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/ui/Reveal';
+import { PrintRenderFrame } from '@/components/ui/PrintRenderFrame';
 import { Button, buttonStyles } from '@/components/ui/Button';
 import { ColorBar, CornerMarks, RegistrationMark } from '@/components/ui/PrintMarks';
 import { Pic } from '@/components/media/Pic';
@@ -56,7 +57,8 @@ export function ServiceDetailPage() {
       {/* Opening band */}
       <header className="relative overflow-hidden bg-ink pt-36 pb-14 text-paper sm:pb-20">
         <div className="stripes absolute inset-x-0 top-0 h-1" aria-hidden="true" />
-        <Container>
+        <div className="bg-print-grid pointer-events-none absolute inset-0 opacity-75" aria-hidden="true" />
+        <Container className="relative">
           <nav aria-label="Breadcrumb" className="text-xs text-mute-2">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
@@ -96,8 +98,12 @@ export function ServiceDetailPage() {
             </div>
             <div className="relative lg:col-span-5">
               <div className="relative">
-                <CornerMarks className="text-accent" />
-                <div className="aspect-4/3 overflow-hidden rounded-sm bg-ink-2 lg:aspect-4/5">
+                <CornerMarks className="z-10 text-accent" />
+                <PrintRenderFrame
+                  immediate
+                  tilt={6}
+                  className="aspect-4/3 overflow-hidden rounded-sm bg-ink-2 lg:aspect-4/5"
+                >
                   <Pic
                     id={service.image}
                     alt={service.imageAlt}
@@ -107,7 +113,7 @@ export function ServiceDetailPage() {
                     sizes="(min-width: 1024px) 40vw, 100vw"
                     className="h-full w-full object-cover"
                   />
-                </div>
+                </PrintRenderFrame>
               </div>
             </div>
           </div>

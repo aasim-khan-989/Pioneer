@@ -87,6 +87,52 @@
   }
 }
 
+@keyframes print-scan {
+  0% {
+    opacity: 1;
+    top: 0%;
+  }
+  90% {
+    opacity: 1;
+    top: 100%;
+  }
+  100% {
+    opacity: 0;
+    top: 100%;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 194 31 / 0.6);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgb(255 194 31 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(255 194 31 / 0);
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* ────────────────────────────────────────────────────────────────────────────────
    Base
    ──────────────────────────────────────────────────────────────────────────────── */
@@ -164,8 +210,8 @@
   .display-xl {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(2.875rem, 8vw, 7rem);
-    line-height: 0.92;
+    font-size: clamp(2.5rem, 6.1vw, 5.5rem);
+    line-height: 0.94;
     letter-spacing: -0.035em;
     font-variation-settings: "opsz" 96;
   }
@@ -261,15 +307,358 @@
   /* Scroll reveal. Elements fade up once they enter the viewport. */
   .reveal {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(26px);
     transition:
-      opacity 0.8s var(--ease-out-expo),
-      transform 0.8s var(--ease-out-expo);
+      opacity 0.85s var(--ease-out-expo),
+      transform 0.85s var(--ease-out-expo),
+      clip-path 0.95s var(--ease-out-expo);
+  }
+
+  .reveal.reveal-mask {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .reveal.reveal-wipe {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .reveal.reveal-scale {
+    opacity: 0;
+    transform: scale(0.94) translateY(18px);
+  }
+
+  .reveal.reveal-left {
+    opacity: 0;
+    transform: translateX(-28px);
   }
 
   .reveal.is-visible {
     opacity: 1;
     transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* Split-line masked kinetic headline reveal */
+  .split-mask {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+    margin-bottom: -0.08em;
+  }
+
+  .split-inner {
+    display: inline-block;
+    transform: translateY(112%) rotate(1.2deg);
+    opacity: 0;
+    transition:
+      transform 0.95s var(--ease-out-expo),
+      opacity 0.7s var(--ease-out-expo);
+    will-change: transform;
+  }
+
+  .split-root.is-visible .split-inner {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  /* Subtle print-shop architectural dot/hairline grid */
+  .bg-print-grid {
+    background-image:
+      linear-gradient(to right, rgb(246 243 236 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(246 243 236 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .bg-print-grid-dark {
+    background-image:
+      linear-gradient(to right, rgb(16 16 19 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(16 16 19 / 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  /* Subtle tactile paper/ink grain overlay — fixed, zero network cost */
+  .grain-overlay {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0.032;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+  }
+
+  /* Thin top scroll progress indicator powered by --scroll-p (0..1) */
+  .scroll-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    transform-origin: left;
+    transform: scaleX(var(--scroll-p, 0));
+    background: linear-gradient(
+      90deg,
+      var(--color-process-cyan) 0%,
+      var(--color-process-magenta) 34%,
+      var(--color-accent) 68%,
+      var(--color-accent) 100%
+    );
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  /* Tactile 3D tilt + specular UV gloss light sheen */
+  .tilt-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --gx: 50%;
+    --gy: 50%;
+    --tilt-active: 0;
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+    transition: transform 0.55s var(--ease-out-expo);
+    transform-style: preserve-3d;
+  }
+
+  .tilt-card.is-tilting {
+    transition: transform 0.09s linear;
+  }
+
+  .tilt-glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--tilt-active, 0);
+    transition: opacity 0.45s var(--ease-out-expo);
+    background: radial-gradient(
+      420px circle at var(--gx) var(--gy),
+      rgb(255 255 255 / 0.2),
+      rgb(255 194 31 / 0.08) 32%,
+      transparent 68%
+    );
+    mix-blend-mode: soft-light;
+    z-index: 2;
+  }
+
+  /* Print-pass scanline reveal for rendered front-page images */
+  .print-render {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .print-render-media {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.07);
+    transition:
+      clip-path 0.8s var(--ease-out-expo),
+      transform 0.95s var(--ease-out-expo),
+      filter 0.6s var(--ease-out-expo);
+    will-change: clip-path, transform;
+  }
+
+  .print-render.is-rendered .print-render-media {
+    clip-path: inset(0 0 0% 0);
+    transform: scale(1);
+  }
+
+  .print-render-head {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transform: translateY(-4px);
+    background: linear-gradient(
+      90deg,
+      var(--color-process-cyan),
+      var(--color-process-magenta),
+      var(--color-accent),
+      var(--color-accent)
+    );
+    box-shadow: 0 0 18px 2px rgb(255 194 31 / 0.85);
+  }
+
+  .print-render.is-rendered .print-render-head {
+    animation: print-scan 0.85s var(--ease-out-expo) forwards;
+  }
+
+  /* Fine halftone print dot texture visible gently on hover */
+  .halftone-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    background-image: radial-gradient(rgb(16 16 19 / 0.32) 1px, transparent 1px);
+    background-size: 6px 6px;
+    transition: opacity 0.45s var(--ease-out-expo);
+    mix-blend-mode: overlay;
+  }
+
+  .group:hover .halftone-sheen,
+  .print-render:hover .halftone-sheen {
+    opacity: 0.42;
+  }
+
+  /* Button tactile sheen & press */
+  .btn-tactile {
+    position: relative;
+    overflow: hidden;
+    transition:
+      background-color 0.25s var(--ease-out-expo),
+      color 0.25s var(--ease-out-expo),
+      border-color 0.25s var(--ease-out-expo),
+      transform 0.35s var(--ease-out-expo),
+      box-shadow 0.35s var(--ease-out-expo);
+    will-change: transform;
+  }
+
+  .btn-tactile:active {
+    transform: scale(0.96) !important;
+  }
+
+  .btn-tactile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgb(255 255 255 / 0.28) 48%,
+      transparent 72%
+    );
+    transform: translateX(-125%);
+    transition: transform 0.75s var(--ease-out-expo);
+  }
+
+  .btn-tactile:hover::before {
+    transform: translateX(125%);
+  }
+
+  /* Intro registration curtain */
+  .intro-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+  }
+
+  .intro-curtain.is-leaving {
+    clip-path: inset(0 0 100% 0);
+    pointer-events: none;
+  }
+
+  /* Interactive wordmark spotlight in footer */
+  .footer-wordmark {
+    background-image: radial-gradient(
+      360px circle at var(--wx, 50%) var(--wy, 50%),
+      var(--color-accent) 0%,
+      rgb(246 243 236 / 0.16) 45%,
+      rgb(246 243 236 / 0.08) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Custom precision cursor — fine pointer devices only */
+  .cursor-layer {
+    display: none;
+  }
+
+  @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cursor-layer {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      overflow: hidden;
+    }
+  }
+
+  .cursor-dot {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    mix-blend-mode: difference;
+    will-change: transform, opacity;
+    transition: opacity 0.25s ease;
+  }
+
+  .cursor-ring {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 9999px;
+    border: 1px solid rgb(255 194 31 / 0.72);
+    background: rgb(255 194 31 / 0);
+    color: var(--color-ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.5625rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    will-change: transform, width, height, opacity;
+    transition:
+      width 0.35s var(--ease-out-expo),
+      height 0.35s var(--ease-out-expo),
+      margin 0.35s var(--ease-out-expo),
+      background-color 0.3s var(--ease-out-expo),
+      border-color 0.3s var(--ease-out-expo),
+      opacity 0.25s ease;
+  }
+
+  .cursor-ring.is-hover {
+    width: 50px;
+    height: 50px;
+    margin: -25px 0 0 -25px;
+    border-color: var(--color-accent);
+    background: rgb(255 194 31 / 0.14);
+  }
+
+  .cursor-ring.is-labeled {
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    box-shadow: 0 12px 32px -8px rgb(16 16 19 / 0.5);
+  }
+
+  .cursor-ring.is-pressed {
+    transform: scale(0.84);
+  }
+
+  /* Soft pulsing live dot for 3D status indicator */
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 0 rgb(255 194 31 / 0.65);
+    animation: pulse-ring 2.2s ease-out infinite;
   }
 
   /* Underline that slides in on hover/focus */
@@ -321,6 +710,9 @@
   display: flex;
   width: max-content;
   animation: var(--animate-marquee);
+  transform: skewX(var(--marquee-skew, 0deg));
+  transition: transform 0.2s ease-out;
+  will-change: transform;
 }
 
 .marquee:hover .marquee-track {

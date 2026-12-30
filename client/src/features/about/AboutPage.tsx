@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Container, Section } from '@/components/ui/Section';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/ui/Reveal';
+import { PrintRenderFrame } from '@/components/ui/PrintRenderFrame';
 import { Button, buttonStyles } from '@/components/ui/Button';
 import { CornerMarks, RegistrationMark } from '@/components/ui/PrintMarks';
 import { Pic } from '@/components/media/Pic';
@@ -95,8 +96,8 @@ export function AboutPage() {
             </div>
             <div className="lg:col-span-5">
               <div className="relative">
-                <CornerMarks className="text-accent-2" />
-                <div className="aspect-4/5 overflow-hidden rounded-sm bg-paper-3">
+                <CornerMarks className="z-10 text-accent-2" />
+                <PrintRenderFrame tilt={5} className="aspect-4/5 overflow-hidden rounded-sm bg-paper-3">
                   <Pic
                     id="about/design-desk"
                     alt="A designer's desk with colour samples and tools"
@@ -104,10 +105,10 @@ export function AboutPage() {
                     className="h-full w-full object-cover"
                     label="Design desk"
                   />
-                </div>
+                </PrintRenderFrame>
               </div>
               <div className="mt-4 grid grid-cols-2 gap-4">
-                <div className="aspect-square overflow-hidden rounded-sm bg-paper-3">
+                <PrintRenderFrame delay={120} tilt={6} className="aspect-square overflow-hidden rounded-sm bg-paper-3">
                   <Pic
                     id="about/colour-swatch"
                     alt="A colour swatch book opened to a page of swatches"
@@ -115,8 +116,8 @@ export function AboutPage() {
                     className="h-full w-full object-cover"
                     label="Colour samples"
                   />
-                </div>
-                <div className="aspect-square overflow-hidden rounded-sm bg-paper-3">
+                </PrintRenderFrame>
+                <PrintRenderFrame delay={200} tilt={6} className="aspect-square overflow-hidden rounded-sm bg-paper-3">
                   <Pic
                     id="about/paper-shelves"
                     alt="Shelves stacked with coloured paper"
@@ -124,7 +125,7 @@ export function AboutPage() {
                     className="h-full w-full object-cover"
                     label="Paper stock"
                   />
-                </div>
+                </PrintRenderFrame>
               </div>
             </div>
           </div>

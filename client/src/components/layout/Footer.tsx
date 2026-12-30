@@ -1,3 +1,4 @@
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from './Logo';
 import { Container } from '@/components/ui/Section';
@@ -7,9 +8,10 @@ import { featuredServices } from '@/data/services';
 import { useLanguage } from '@/i18n';
 import { serviceName } from '@/i18n/services';
 
-/** Site footer: brand, contact details, service and page links, legal line. */
+/** Site footer: brand, contact details, service and page links, plus kinetic wordmark band. */
 export function Footer() {
   const { t, language } = useLanguage();
+  const wordRef = useRef<HTMLDivElement | null>(null);
 
   const quickLinks = [
     { to: '/work', label: t('nav.work') },
@@ -19,10 +21,19 @@ export function Footer() {
     { to: '/image-credits', label: t('footer.credits') },
   ];
 
+  const onWordMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const el = wordRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--wx', `${((event.clientX - rect.left) / Math.max(1, rect.width)) * 100}%`);
+    el.style.setProperty('--wy', `${((event.clientY - rect.top) / Math.max(1, rect.height)) * 100}%`);
+  };
+
   return (
-    <footer className="bg-ink text-paper">
+    <footer className="relative overflow-hidden bg-ink text-paper">
       <div className="stripes h-1.5" aria-hidden="true" />
-      <Container className="py-16 sm:py-20">
+      <div className="bg-print-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <Container className="relative pt-16 pb-10 sm:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <Logo />
@@ -97,7 +108,19 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-16 flex flex-col gap-4 border-t border-paper/12 pt-8 text-xs text-mute-2 sm:flex-row sm:items-center sm:justify-between">
+        {/* Oversized interactive studio wordmark */}
+        <div
+          ref={wordRef}
+          onPointerMove={onWordMove}
+          className="mt-14 select-none border-t border-paper/10 pt-8 text-center"
+          aria-hidden="true"
+        >
+          <p className="footer-wordmark font-display text-[clamp(3.6rem,17.5vw,14rem)] leading-[0.82] font-black tracking-[-0.045em] uppercase">
+            PIONEER
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 border-t border-paper/12 pt-8 text-xs text-mute-2 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Pioneer Enterprises. {t('footer.rights')}</p>
           <p>
             {t('footer.illustrative')}{' '}

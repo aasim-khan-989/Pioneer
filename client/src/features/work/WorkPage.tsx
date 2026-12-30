@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Container, Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
+import { PrintRenderFrame } from '@/components/ui/PrintRenderFrame';
 import { Dialog } from '@/components/ui/Dialog';
 import { CornerMarks, RegistrationMark } from '@/components/ui/PrintMarks';
 import { Pic } from '@/components/media/Pic';
@@ -17,7 +18,7 @@ import { cn } from '@/lib/utils';
 
 type Filter = PortfolioCategory | 'all';
 
-/** Portfolio gallery with category filters and a lightbox. */
+/** Portfolio gallery with category filters, print-scan render cards and a lightbox. */
 export function WorkPage() {
   const [filter, setFilter] = useState<Filter>('all');
   const [active, setActive] = useState<PortfolioItem | null>(null);
@@ -68,8 +69,8 @@ export function WorkPage() {
               onClick={() => choose('all')}
               aria-pressed={filter === 'all'}
               className={cn(
-                'cursor-pointer rounded-sm border px-4 py-2 text-sm font-semibold transition-colors',
-                filter === 'all' ? 'border-ink bg-ink text-paper' : 'border-ink/25 text-ink hover:border-ink',
+                'cursor-pointer rounded-sm border px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-95',
+                filter === 'all' ? 'border-ink bg-ink text-paper shadow-sm' : 'border-ink/25 text-ink hover:border-ink',
               )}
             >
               {t('work.all')}
@@ -81,9 +82,9 @@ export function WorkPage() {
                 onClick={() => choose(category.slug)}
                 aria-pressed={filter === category.slug}
                 className={cn(
-                  'cursor-pointer rounded-sm border px-4 py-2 text-sm font-semibold transition-colors',
+                  'cursor-pointer rounded-sm border px-4 py-2 text-sm font-semibold transition-all duration-200 active:scale-95',
                   filter === category.slug
-                    ? 'border-ink bg-ink text-paper'
+                    ? 'border-ink bg-ink text-paper shadow-sm'
                     : 'border-ink/25 text-ink hover:border-ink',
                 )}
               >
@@ -95,21 +96,27 @@ export function WorkPage() {
           {/* Masonry-style grid */}
           <div className="mt-10 columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
             {items.map((item, index) => (
-              <Reveal key={item.id} delay={Math.min(index, 8) * 50}>
+              <Reveal key={`${filter}-${item.id}`} delay={Math.min(index, 8) * 45} variant="scale">
                 <button
                   type="button"
                   onClick={() => setActive(item)}
-                  className="group relative block w-full cursor-pointer overflow-hidden rounded-sm bg-paper-3 text-left"
+                  className="group relative block w-full cursor-pointer overflow-hidden rounded-sm bg-paper-3 text-left transition-transform duration-300 active:scale-[0.99]"
                   aria-label={`Open larger view: ${item.title}`}
                 >
-                  <Pic
-                    id={item.image}
-                    alt={item.alt}
-                    label={item.title}
-                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
-                  />
-                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-ink/85 to-transparent p-4 pt-10 text-paper">
+                  <PrintRenderFrame
+                    delay={Math.min(index, 6) * 55}
+                    tilt={5}
+                    cursorLabel="OPEN"
+                  >
+                    <Pic
+                      id={item.image}
+                      alt={item.alt}
+                      label={item.title}
+                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.05]"
+                    />
+                  </PrintRenderFrame>
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-2 bg-gradient-to-t from-ink/90 to-transparent p-4 pt-12 text-paper">
                     <span className="text-sm font-semibold">{item.title}</span>
                     <span className="text-[0.625rem] font-bold tracking-[0.14em] text-accent uppercase">
                       {portfolioCategories.find((category) => category.slug === item.category)?.label}
